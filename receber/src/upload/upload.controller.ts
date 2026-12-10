@@ -15,14 +15,18 @@ interface ArquivoRecebido {
   buffer: Buffer;
 }
 
+const OPCOES_UPLOAD = {
+  limits: { fileSize: 2 * 1024 * 1024 },
+  defParamCharset: 'utf8', // nomes de arquivo com acento chegam em UTF-8
+};
+
 @Controller('upload')
 export class UploadController {
   constructor(private readonly service: UploadService) {}
 
   @Post()
   @UseInterceptors(
-    FileInterceptor('arquivo', { limits: { fileSize: 2 * 1024 * 1024 } }),
-  )
+    FileInterceptor('arquivo', OPCOES_UPLOAD))
   async enviar(
     @UploadedFile() arquivo: ArquivoRecebido | undefined,
     @Body('codBanco') codBancoTexto: string,
