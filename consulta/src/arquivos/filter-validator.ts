@@ -1,0 +1,18 @@
+export interface ValidaFiltro {
+  pagina: number;
+  tamanho: number;
+}
+
+// Uma regra devolve a mensagem de erro, ou null quando o filtro passa.
+type Regra = (filtro: ValidaFiltro) => string | null;
+
+const paginaValida: Regra = ({ pagina }) =>
+  Number.isInteger(pagina) && pagina >= 1 ? null : 'Página inválida.';
+
+const REGRAS: Regra[] = [paginaValida];
+
+export function validarFiltro(filtro: ValidaFiltro): string[] {
+  return REGRAS.map((regra) => regra(filtro)).filter(
+    (erro): erro is string => erro !== null,
+  );
+}
