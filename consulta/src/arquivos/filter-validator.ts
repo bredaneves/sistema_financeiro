@@ -9,7 +9,10 @@ type Regra = (filtro: ValidaFiltro) => string | null;
 const paginaValida: Regra = ({ pagina }) =>
   Number.isInteger(pagina) && pagina >= 1 ? null : 'Página inválida.';
 
-const REGRAS: Regra[] = [paginaValida];
+const tamanhoValido: Regra = ({ tamanho }) =>
+  Number.isInteger(tamanho) && tamanho >= 1 ? null : 'Tamanho de página inválido.';
+
+const REGRAS: Regra[] = [paginaValida, tamanhoValido];
 
 export function validarFiltro(filtro: ValidaFiltro): string[] {
   return REGRAS.map((regra) => regra(filtro)).filter(

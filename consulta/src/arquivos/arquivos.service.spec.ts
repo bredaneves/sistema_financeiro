@@ -47,6 +47,16 @@ describe('ArquivosService', () => {
     expect(repositorio.listar).not.toHaveBeenCalled();
   });
 
+  it.each([0, -1, 2.5, NaN])(
+    'rejeita tamanho inválido: %s',
+    async (tamanho) => {
+      await expect(servico.listar(1, { tamanho })).rejects.toThrow(
+        BadRequestException,
+      );
+      expect(repositorio.listar).not.toHaveBeenCalled();
+    },
+  );
+
   it('devolve os itens e o total do repositório com a paginação', async () => {
     vi.mocked(repositorio.listar).mockResolvedValue({
       itens: [
