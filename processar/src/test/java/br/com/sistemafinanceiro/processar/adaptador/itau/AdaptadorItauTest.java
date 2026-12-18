@@ -89,4 +89,13 @@ class AdaptadorItauTest {
         assertThat(problemas).extracting(ProblemaDeLeitura::linha).containsExactly(3, 5);
         assertThat(problemas).allSatisfy(p -> assertThat(p.motivo()).isNotBlank());
     }
+
+    @Test
+    void reutilizarOMesmoAdaptadorNaoContaminaAsProximasLeituras() {
+        problemasDe("05/11/2026;VALOR INVALIDO;abc"); // primeira leitura: rejeitada
+
+        var lancamentos = adaptador.ler(texto("04/11/2026;DESCRICAO VALIDA;1,00"));
+
+        assertThat(lancamentos).hasSize(1);
+    }
 }

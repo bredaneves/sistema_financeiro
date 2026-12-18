@@ -12,11 +12,9 @@ import java.nio.charset.StandardCharsets;
 
 public class AdaptadorItau  implements AdaptadorDeBanco {
 
-    final Pattern pattern = Pattern.compile("-?\\d+,\\d{2}");
-    final java.time.format.DateTimeFormatter dateTimeFormatter = java.time.format.DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolverStyle(ResolverStyle.STRICT);
-    List<ProblemaDeLeitura> problemas = new ArrayList<>();
-    int i;
-
+    private static final Pattern pattern = Pattern.compile("-?\\d+,\\d{2}");
+    private final java.time.format.DateTimeFormatter dateTimeFormatter = java.time.format.DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolverStyle(ResolverStyle.STRICT);
+    
     @Override
     public int codBanco() {
         return 341;
@@ -27,12 +25,13 @@ public class AdaptadorItau  implements AdaptadorDeBanco {
         
         // Implementação específica para ler os dados do banco Itaú  
 
+        List<ProblemaDeLeitura> problemas = new ArrayList<>();
         final List<Lancamento> listaLanctos = new ArrayList<>();
         String conteudoStr = new String(conteudo, StandardCharsets.UTF_8);
 
         List<String> linhas = conteudoStr.lines().toList();        
 
-        for ( i = 0; i < linhas.size(); i++) {
+        for (int i = 0; i < linhas.size(); i++) {
 
             String linha = linhas.get(i).trim();
             if (linha.isBlank()) {
@@ -40,7 +39,7 @@ public class AdaptadorItau  implements AdaptadorDeBanco {
             }            
 
             try {
-                Lancamento lancamento = lerLinha(linha);
+                Lancamento lancamento = lerLinha(linha, i);
                 listaLanctos.add(lancamento);
             } catch (ExtratoInvalidoException e) {
                 problemas.addAll(e.getProblemas());
@@ -53,7 +52,7 @@ public class AdaptadorItau  implements AdaptadorDeBanco {
     }
 
 
-    Lancamento lerLinha(String linha) {
+    Lancamento lerLinha(String linha, int nroLinha) {
 
         List<ProblemaDeLeitura> problemasLinha = new ArrayList<>();
 
@@ -67,25 +66,25 @@ public class AdaptadorItau  implements AdaptadorDeBanco {
             try {
                 data = LocalDate.parse(partes[0], dateTimeFormatter  );
             } catch (DateTimeParseException e) {
-                problemasLinha.add(new ProblemaDeLeitura(i + 1, "Data inválida"));                
+                problemasLinha.add(new ProblemaDeLeitura(nroLinha + 1, "Data inválida"));                
             }                
 
             if ( partes[1].isBlank() ) {
-                problemasLinha.add(new ProblemaDeLeitura(i + 1, "Descrição em branco"));                
+                problemasLinha.add(new ProblemaDeLeitura(nroLinha + 1, "Descrição em branco"));                
             }
             else { 
                 descricao = partes[1];
             }                
 
             if ( !pattern.matcher(partes[2]).matches() ) {
-                problemasLinha.add(new ProblemaDeLeitura(i + 1, "Valor inválido"));                
+                problemasLinha.add(new ProblemaDeLeitura(nroLinha + 1, "Valor inválido"));                
             }
             else {
                 valor = new BigDecimal(partes[2].replace(",", "."));
             }                                            
         }
         else {
-            problemasLinha.add(new ProblemaDeLeitura(i + 1, "Linha com número de campos inválido"));
+            problemasLinha.add(new ProblemaDeLeitura(nroLinha + 1, "Linha com número de campos inválido"));
         }
 
         if (!problemasLinha.isEmpty()) {            
