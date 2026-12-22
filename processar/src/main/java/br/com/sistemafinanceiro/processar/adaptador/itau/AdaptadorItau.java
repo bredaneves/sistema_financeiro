@@ -41,9 +41,7 @@ public class AdaptadorItau  implements AdaptadorDeBanco {
         List<ProblemaDeLeitura> problemas = new ArrayList<>();
         final List<Lancamento> listaLanctos = new ArrayList<>();
         
-        String conteudoStr = null;
-
-        conteudoStr = decodificar(conteudo);
+        String conteudoStr = conteudoStr = decodificar(conteudo);
         List<String> linhas = conteudoStr.lines().toList();
 
         for (int i = 0; i < linhas.size(); i++) {
