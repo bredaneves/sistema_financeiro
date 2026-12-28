@@ -81,4 +81,13 @@ class NumeradorDeOcorrenciasTest {
 
         assertThat(ocorrenciasDe(numerados)).containsExactly(1, 2);
     }
+
+    @Test
+    void lancamentosNulosNaoSaoAceitos() {
+        try {
+            numerador.numerar(null);
+        } catch (NullPointerException e) {
+            assertThat(e).hasMessage("lancamentos não pode ser nulo");
+        }
+    }
 }
